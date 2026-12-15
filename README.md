@@ -66,3 +66,45 @@ For a bulk update, start a branch from the latest `main`, add your files, review
 If a download shows **404**, confirm that the file is committed to `main` and that the link matches the filename, folder and capitalization. If you see an earlier version, check the latest deployment and reload the page. If a change needs to be undone, revert the corresponding commit in a pull request and merge it to publish the correction.
 
 For source attribution, the original directory layout, and materials that are hosted externally, see the [FMMS050 migration report](FMMS050-MIGRATION-REPORT.md).
+
+## Custom domain (wengangmao.com)
+
+This guide assumes the website repository will be owned by the GitHub account `wengangmao`, and that its repository name will remain `wengang-mao-homepage`. Professor Mao needs access to the DNS provider for `wengangmao.com` and admin access to the repository. If the domain already serves another site, schedule the DNS switch for when the replacement is ready.
+
+### 1. Verify the domain in the GitHub account
+
+1. While signed in as `wengangmao`, open the **account Settings → Pages → Add a domain** page. Enter `wengangmao.com`. This step is in the account settings. The repository has a separate Pages settings page.
+2. At the DNS provider, add the **TXT** record with the exact name and value shown by GitHub. If the provider appends `wengangmao.com` to short host names, enter only the prefix in its **Name** field. Check the resulting full record name against GitHub's instructions.
+3. Return to the account's **Pages** settings and click **Verify**. If the record is still propagating, wait and retry. Keep the TXT record in DNS after verification. [GitHub domain verification instructions](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages)
+
+### 2. Transfer the repository and bind the domain
+
+1. If the repository is still owned by `Wangshuaiia`, its current owner can start the transfer from **Repository → Settings → General → Danger Zone → Transfer** and enter `wengangmao` as the new owner. Professor Mao then accepts the GitHub transfer invitation. [GitHub repository transfer instructions](https://docs.github.com/en/repositories/creating-and-managing-repositories/transferring-a-repository)
+2. Open the transferred repository, `wengangmao/wengang-mao-homepage`, and check **Settings → Pages**. Confirm that it deploys from **main → / (root)**. If Pages needs to be re-enabled, select that source and save. Before switching DNS, verify the site at the new GitHub Pages project URL, `https://wengangmao.github.io/wengang-mao-homepage/`. The old `wangshuaiia.github.io` project URL is separate from the GitHub repository redirect.
+3. In the transferred repository's **Settings → Pages → Custom domain** field, enter `wengangmao.com` and click **Save**. Do this before switching the web DNS records. For this branch-based setup, GitHub creates a root-level `CNAME` file on `main`. Keep that file and pull the new commit before making further local edits. [GitHub custom domain instructions](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)
+
+### 3. Point DNS to GitHub Pages
+
+In the DNS provider's dashboard, `@` means the root domain `wengangmao.com`. After saving the custom domain in GitHub, configure these web records.
+
+| Type | Host | Value |
+| --- | --- | --- |
+| A | `@` | `185.199.108.153` |
+| A | `@` | `185.199.109.153` |
+| A | `@` | `185.199.110.153` |
+| A | `@` | `185.199.111.153` |
+| CNAME | `www` | `wengangmao.github.io` |
+
+The `www` target is the new owner's GitHub Pages hostname. Enter it without `https://` or a repository path. When both DNS entries are configured and the custom domain is set to the root, GitHub Pages redirects `www.wengangmao.com` to `wengangmao.com`. Replace old or conflicting website records for `@` and `www`, including obsolete IPv6 records. For IPv6, use GitHub's current `AAAA` values alongside the `A` records. Leave the verification TXT record, mail records and unrelated subdomains in place. [GitHub Pages DNS values and `www` redirects](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site#dns-records-for-your-custom-domain)
+
+### 4. Enable HTTPS and test the site
+
+1. Check that public DNS shows the four expected IP addresses and the correct `www` target.
+
+   ```sh
+   dig +short wengangmao.com A
+   dig +short www.wengangmao.com CNAME
+   ```
+
+2. Return to **Repository → Settings → Pages**. Once GitHub's DNS check passes and the certificate is ready, select **Enforce HTTPS**. DNS propagation and certificate provisioning can take up to 24 hours. [GitHub HTTPS guidance](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https)
+3. Open [https://wengangmao.com](https://wengangmao.com) in a private window, then confirm that [https://www.wengangmao.com](https://www.wengangmao.com) redirects to the root domain. Open [Courses](https://wengangmao.com/teaching.html) and the [FMMS050 portal](https://wengangmao.com/courses/fmms050/) and test a course-material download before sharing the new address.
