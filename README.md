@@ -1,28 +1,97 @@
-# Wengang Mao — Academic Website
+# Website Maintenance Guide
 
-[Public website](https://wangshuaiia.github.io/wengang-mao-homepage/) · [Courses](https://wangshuaiia.github.io/wengang-mao-homepage/teaching.html) · [FMMS050 course materials](https://wangshuaiia.github.io/wengang-mao-homepage/courses/fmms050/) · [Deployment status](https://github.com/Wangshuaiia/wengang-mao-homepage/actions)
+Wengang Mao's academic website is a static site hosted on GitHub Pages. The pages, styles, scripts and teaching files are served directly from the `main` branch. Routine content changes require a browser or text editor.
 
-GitHub Pages publishes the files at the root of `main`. A merged pull request or a direct commit to `main` triggers deployment. The site is static, so everyday edits and PDF uploads require no build tools. Its public **Courses** page keeps the existing filename `teaching.html`.
+[Live website](https://wangshuaiia.github.io/wengang-mao-homepage/) · [Source repository](https://github.com/Wangshuaiia/wengang-mao-homepage) · [FMMS050 course portal](https://wangshuaiia.github.io/wengang-mao-homepage/courses/fmms050/) · [Deployment status](https://github.com/Wangshuaiia/wengang-mao-homepage/actions)
 
-## Get editing access
+- [Start from a ZIP or Git checkout](#start-from-a-zip-or-git-checkout)
+- [Repository ownership and access](#repository-ownership-and-access)
+- [Find and edit website files](#find-and-edit-website-files)
+- [Add or update a publication](#add-or-update-a-publication)
+- [Maintain FMMS050 materials](#maintain-fmms050-materials)
+- [External resources](#external-resources)
+- [Publish, verify and roll back](#publish-verify-and-roll-back)
+- [Prepare a handover archive](#prepare-a-handover-archive)
+- [Custom domain (wengangmao.com)](#custom-domain-wengangmaocom)
 
-Sign in with your own GitHub account. If you have read-only access, the repository owner can invite your account from **Settings → Collaborators → Add people**. Accept the invitation to upload or edit files in this repository. [GitHub collaborator instructions](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/repository-access-and-collaboration/inviting-collaborators-to-a-personal-repository)
+## Start from a ZIP or Git checkout
 
-## Find the page to edit
+1. **From a handover ZIP:** Extract it to a new folder. Open a terminal in the folder containing `index.html`. The top-level directory may be nested inside the extraction folder.
+2. **From Git:** Clone the current repository and enter its folder. After a transfer, use the repository URL shown under **Code** on GitHub.
 
-| What to update | Repository file and where to look |
+   ```sh
+   git clone https://github.com/Wangshuaiia/wengang-mao-homepage.git
+   cd wengang-mao-homepage
+   ```
+
+3. Start a local server with Python 3 and visit [http://localhost:8000/](http://localhost:8000/). On Windows, use `py -3` if `python3` is unavailable. Press **Ctrl+C** in the terminal to stop the server.
+
+   ```sh
+   python3 -m http.server 8000 --bind 127.0.0.1
+   ```
+
+4. Open **Courses**, select **FMMS050**, and try a local PDF or notebook download. Use this same local server when previewing changes. Equations, the map and resources hosted elsewhere require an internet connection.
+
+## Repository ownership and access
+
+| What | Where it is maintained |
 | --- | --- |
-| Homepage, biography text, selected research topics and contact details | [`index.html`](index.html). Search for the existing text or the IDs `research`, `academic-service` and `location`. |
-| Publications | [`publications.html`](publications.html). Find the year under `id="bibliography"` and use an adjacent publication entry as a template. Give each new entry a unique ID and keep its publication type consistent with the filters. |
-| Course descriptions, syllabi and course links | [`teaching.html`](teaching.html). Search for the course code, such as `fmms050`. |
-| Join Us text | [`join-us.html`](join-us.html). Search for the section heading you want to update. |
-| FMMS050 lecture list, search and download links | [`courses/fmms050/index.html`](courses/fmms050/index.html). Search for the part or lecture title. |
-| FMMS050 lecture notes, slides, notebooks and data | [`courses/fmms050/contents/`](courses/fmms050/contents/). Files are organised by part and lecture. Online notes are the `.html` files next to their source `.md` files. |
-| FMMS050 layout and colors | [`courses/fmms050/course.css`](courses/fmms050/course.css). |
+| Source and production publishing | The `main` branch of `Wangshuaiia/wengang-mao-homepage` is the current source of truth. GitHub Pages publishes from the root of `main`. |
+| Routine edits | An account with write access can upload and edit content. The repository owner can invite Professor Mao's GitHub account from **Settings → Collaborators → Add people**. He can edit after accepting. |
+| Repository transfer and Pages settings | The repository owner or an administrator manages GitHub settings. See [the custom domain section](#custom-domain-wengangmaocom) for the planned move to `wengangmao`. |
+| Domain and DNS | The domain administrator manages `wengangmao.com` at its DNS provider. Preserve account access, the verification record, and a record of the working DNS values. |
+| Separate VPS | The VPS has an independent deployment. Updates to GitHub Pages are published through GitHub, while the VPS copy is updated by its administrator. |
 
-To edit a page in the browser, open its file on GitHub, click the pencil icon, make the change, then choose **Commit changes**. For several related edits, use the same branch and merge them together so that pages and links update at the same time.
+After a repository transfer, use the new repository for edits and update any local Git remote and bookmarked deployment links. [GitHub collaborator instructions](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/repository-access-and-collaboration/inviting-collaborators-to-a-personal-repository)
 
-## Add a PDF, notebook or dataset to an existing FMMS050 lecture
+## Find and edit website files
+
+| What to update | File or directory |
+| --- | --- |
+| Homepage, biography, research topics, academic service and contact information | [`index.html`](index.html). Find the existing text or the IDs `research`, `academic-service` and `location`. |
+| Publications, search and filters | [`publications.html`](publications.html). Records are stored in the HTML under `id="bibliography"`. |
+| Course descriptions, syllabi and course links | [`teaching.html`](teaching.html). The navigation calls this page **Courses**. Find the card by its course code. |
+| Join Us text | [`join-us.html`](join-us.html). Search for the section heading. |
+| FMMS050 lecture directory, search and download links | [`courses/fmms050/index.html`](courses/fmms050/index.html). Search for the part or lecture title. |
+| FMMS050 notes, slides, notebooks and data | [`courses/fmms050/contents/`](courses/fmms050/contents/). Online notes are the `.html` files next to their source `.md` files. |
+| FMMS050 styles and generated figures | [`courses/fmms050/course.css`](courses/fmms050/course.css) and [`courses/fmms050/rendered-assets/`](courses/fmms050/rendered-assets/). Main-site styles and some images are embedded in their HTML. |
+| Existing lecture download | [`slides/`](slides/). The archived inaugural lecture PDF remains available at its original direct link. |
+| Static deployment marker | [`.nojekyll`](.nojekyll). Keep this hidden file at the repository root so Pages serves the files as supplied. |
+
+For a small edit, open the file in GitHub and click the pencil icon. Find the text, preview the diff, and choose **Commit changes**. For related changes such as a PDF and the HTML that links to it, commit both to one working branch and merge them together. Keep relative links and filename capitalization consistent, especially when editing a page inside a course subfolder.
+
+## Add or update a publication
+
+1. Open `publications.html` and find `id="bibliography"`. Find the correct year section or copy a `section.year-group` for a new year. Update both `data-year` and its heading, and add an option for that year under `<select id="year">`. Keep years in descending order.
+2. Copy one existing publication entry into the year's ordered list. Set a unique ID, update the title, author list, venue and source link, and use the exact same wording for `data-kind` and the visible type label. If introducing a genuinely new type, add a matching option under `<select id="kind">`.
+3. Put the bare identifier in `data-doi` and the URL in the DOI link. Use `data-doi=""` and omit the DOI link when a DOI is unavailable. Add **Open PDF** only when a public full-text link exists. Update any link accessibility labels to include the new title. If the total number of entries changes, update the initial count in `id="result-count"` for visitors viewing the page without JavaScript.
+4. Save, preview, and search for the new title. Test the year and type filters, clear them again, and open the title, DOI and PDF links you changed.
+
+Example entry to adapt. Replace the sample values and URLs with the real publication details.
+
+```html
+<li class="publication" id="publication-example"
+    data-kind="Journal article" data-doi="10.xxxx/example">
+  <div>
+    <p class="kind">Journal article</p>
+    <h3><a href="https://doi.org/10.xxxx/example">Example article title</a></h3>
+    <p class="authors">First Author, Wengang Mao</p>
+    <div class="record-meta">
+      <span class="venue">Journal Name. Vol. 12, pp. 1–10</span>
+      <span class="record-links">
+        <a href="https://doi.org/10.xxxx/example"
+           aria-label="DOI for Example article title">DOI</a>
+      </span>
+    </div>
+  </div>
+</li>
+```
+
+## Maintain FMMS050 materials
+
+The **Courses** page links to the FMMS050 portal from both the title and **Course materials**. The portal lists the part, lecture and each available file. Upload the resource and add its visible link in the same change.
+
+### Add a PDF, notebook or dataset to an existing FMMS050 lecture
 
 1. **Find the lecture** on the portal. Use the existing files to identify the correct folder. Slides are normally in the part's `lectures/` folder. Notebooks and their data belong together under `tutorials/lectureN/`. Project resources are in `contents/PA_assignment/`.
 2. **Upload the file**. On GitHub, open the destination folder and choose **Add file → Upload files**. Drag in the files, enter a commit message, and commit to your working branch. Use short filenames such as `lecture-04-gradient-descent-extra.pdf`. If replacing a file, keep its original name and location so its existing download link keeps working.
@@ -38,38 +107,66 @@ To edit a page in the browser, open its file on GitHub, click the pencil icon, m
    <li><a href="lectures/lecture-04-gradient-descent-extra.pdf" download>Extra slides on gradient descent (PDF)</a></li>
    ```
 
-5. **Preview and publish** using the steps below. Open the lecture from the Courses page, then try the new download. When using the portal search, students can find the resource by its visible link text.
+5. **Preview and publish** using [the release checklist](#release-checklist). Open the lecture from the Courses page, then try the new download. When using the portal search, students can find the resource by its visible link text.
 
 Use the same pattern for a notebook or CSV file. Upload any dependencies with the notebook and preserve their relative paths. For example, Lecture 4's `examples.ipynb` expects `data_orsay_2017.mat` in the same folder. The portal links to the [84.5 MB source dataset](https://raw.githubusercontent.com/wengangmao/fmms050/main/contents/P2_regression/tutorials/lecture4/data_orsay_2017.mat).
 
 GitHub's browser uploader accepts up to 25 MiB per file and up to 100 files per upload. For bulk updates, clone the repository or use GitHub Desktop. For very large course files, keep them on an approved public host and link to them. Upload only material approved for public distribution. [GitHub upload limits and instructions](https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository)
 
-## Edit an online note or add a new lecture
+### Edit an online note or add a new lecture
 
 - **Correct an existing note.** Update the visible content within `<article class="note-body">` in its `.html` file. Make the equivalent edit in the adjacent `.md` file if the Markdown download should include the correction. GitHub Pages serves the committed HTML and does not regenerate it when Markdown changes. For new formulas, match the MathJax markup in the existing note and verify the rendering in a browser.
 - **Add a new lecture.** Copy a comparable lecture's HTML into the same part folder, update its page title, heading, body and resource links, and add or link to its source note. Copy a lecture row in the corresponding section of the portal index and add the note and downloads there. Add the new title to the portal's **Course topics** menu in the same file. Lecture pages have their own copies of the menu. Update those copies if the new link should also appear when browsing inside notes. If maintaining the upstream Jupyter Book separately, update its table of contents there.
 - **Add or replace a notebook preview.** Uploading `.ipynb` makes it downloadable. An online preview is a separate, pre-rendered `.html` file with saved notebook outputs. To update the preview, replace that HTML too and verify its links and images. For a new notebook without a preview, add just the download link.
 - **Use relative links.** For example, `lectures/example.pdf` is relative to the current file, while `/lectures/example.pdf` points to the domain root. Match the filename's capitalization exactly so the link works under both GitHub Pages and a custom domain.
 
-## Preview, publish and troubleshoot
+## External resources
 
-To preview a local checkout, run these commands from a terminal, then open [http://localhost:8000/](http://localhost:8000/).
+| Resource | What to expect |
+| --- | --- |
+| MathJax | FMMS050 notes load MathJax from jsDelivr to display equations. Confirm that formulas render when checking a release. |
+| Map, Chalmers course pages, publication DOI and full-text links | These open or load from their respective providers. Check any link you add or change. |
+| FMMS050 source ZIP and Lecture 4 MATLAB data | The portal links to the original GitHub repository. The large MATLAB dataset stays external. Save it alongside Lecture 4's `examples.ipynb` so the notebook can find it. |
+| Downloadable notebooks | Notebook and companion data files are stored together under the relevant lecture. Online previews show saved outputs. Notebook execution and dependencies are handled locally by the reader. |
 
-```sh
-git clone https://github.com/Wangshuaiia/wengang-mao-homepage.git
-cd wengang-mao-homepage
-python3 -m http.server 8000 --bind 127.0.0.1
-```
+The [FMMS050 migration report](FMMS050-MIGRATION-REPORT.md) records the source version, attribution, migrated files and known limitations. Retain the source credits when updating materials.
 
-For a bulk update, start a branch from the latest `main`, add your files, review the changed paths and commit. Push the branch, then open a pull request against `main`. GitHub Desktop can do the same from its interface. After merging, check **pages build and deployment** on the [Actions tab](https://github.com/Wangshuaiia/wengang-mao-homepage/actions). Once it succeeds, visit the [public site](https://wangshuaiia.github.io/wengang-mao-homepage/) and test the changed page and file links. GitHub Pages and the separate VPS have independent deployments. [GitHub Pages publishing settings](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+## Publish, verify and roll back
 
-If a download shows **404**, confirm that the file is committed to `main` and that the link matches the filename, folder and capitalization. If you see an earlier version, check the latest deployment and reload the page. If a change needs to be undone, revert the corresponding commit in a pull request and merge it to publish the correction.
+### Publish an update
 
-For source attribution, the original directory layout, and materials that are hosted externally, see the [FMMS050 migration report](FMMS050-MIGRATION-REPORT.md).
+1. Work from the latest `main`. For changes spanning multiple files, create a branch, preview the complete change and open a pull request against `main`.
+2. Run the checks below locally, then merge the change. GitHub Pages publishes the root of `main`. Open the [Actions tab](https://github.com/Wangshuaiia/wengang-mao-homepage/actions) and check the **pages build and deployment** run for the commit you merged. [GitHub Pages publishing settings](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+3. Once deployment succeeds, repeat the relevant checks on the live site in a private browser window. Share the public page URL with students, such as the Courses page or FMMS050 portal.
+
+### Release checklist
+
+- [ ] The homepage and top navigation open the correct pages on desktop and on a narrow screen.
+- [ ] Publications search, year and type filters work, and changed DOI or PDF links open.
+- [ ] The FMMS050 title and **Course materials** both open the portal. The edited lecture appears in the right part and is searchable.
+- [ ] New or replaced course downloads open. Images and equations display on edited notes, and notebook data paths are intact.
+- [ ] The live site shows the expected revision. After a custom-domain change, test the root address, the `www` redirect and a course-material download over HTTPS.
+
+### Troubleshoot and recover
+
+| Symptom | Check or recovery |
+| --- | --- |
+| Download returns 404 | Check that the file is in `main`. Compare the link with the exact path and capitalization, starting from the folder of the HTML page that contains it. |
+| Old content is still visible | Check which commit Actions deployed. After a successful deployment, refresh in a private window. If the build failed, open its log and fix the reported issue on a branch. |
+| A published change needs to be reversed | Open the merged pull request and use **Revert** if available, then merge the resulting pull request. For a direct commit, use `git revert <commit-sha>` on a new branch and merge that branch. Verify the fresh deployment. [GitHub pull request rollback instructions](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/reverting-a-pull-request) |
+| The custom domain points to the wrong host | Compare the repository's Pages configuration and the public DNS results with the intended values. If a scheduled DNS cutover needs to be reversed, the DNS administrator can restore the recorded previous web records. Verify the old service and HTTPS after propagation. |
+
+## Prepare a handover archive
+
+Use a verified commit to create the handover snapshot. Record the commit SHA, the live URL, and the date alongside the ZIP filename, for example `wengang-mao-website-YYYY-MM-DD-<short-sha>.zip`. GitHub can export a source archive for a specific commit. [GitHub source archive instructions](https://docs.github.com/en/repositories/working-with-files/using-files/downloading-source-code-archives)
+
+Include the four top-level HTML pages, all of `courses/fmms050/` including its CSS, Markdown, notebook previews, images and other teaching resources, the `slides/` directory, `.nojekyll`, this `README.md`, and `FMMS050-MIGRATION-REPORT.md`. The Publications records are in `publications.html`. The FMMS050 source ZIP and large MATLAB dataset remain available through their external links.
+
+Git history stays in the GitHub repository. Pages settings, access roles and DNS settings are managed on their respective platforms. The handover archive contains the deployable files. Reopen it in an empty directory and follow the [local preview steps](#start-from-a-zip-or-git-checkout), then use the release checklist on the extracted copy before sending it.
 
 ## Custom domain (wengangmao.com)
 
-This guide assumes the website repository will be owned by the GitHub account `wengangmao`, and that its repository name will remain `wengang-mao-homepage`. Professor Mao needs access to the DNS provider for `wengangmao.com` and admin access to the repository. If the domain already serves another site, schedule the DNS switch for when the replacement is ready.
+This guide assumes the website repository will be owned by the GitHub account `wengangmao`, and that its repository name will remain `wengang-mao-homepage`. Professor Mao needs access to the DNS provider for `wengangmao.com` and admin access to the repository. If the domain already serves another site, schedule the DNS switch for when the replacement is ready. Save the current web DNS records before the cutover so the DNS administrator can restore them if needed.
 
 ### 1. Verify the domain in the GitHub account
 
